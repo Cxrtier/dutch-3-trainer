@@ -1,6 +1,6 @@
 // Offline cache. Bump VERSION when you upload new app files.
-const PREFIX = "dutch-3-", VERSION = PREFIX + "v1";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "words.js", "sets.js", "theory.js", "workbook.js", "app.js"];
+const PREFIX = "dutch-3-", VERSION = PREFIX + "v2";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "words.js", "sets.js", "theory.js", "workbook.js", "game.js", "app.js"];
 const fill = () => caches.open(VERSION).then(c => c.addAll(SHELL));
 self.addEventListener("install", e => e.waitUntil(fill().then(() => self.skipWaiting())));
 self.addEventListener("activate", e => {
