@@ -1,0 +1,29 @@
+{
+  "name": "Dutch 3 exam trainer",
+  "short_name": "Dutch 3",
+  "description": "Flashcards, theory, exercises and mock exams for Dutch, deel 7 to 10.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffd60a",
+  "theme_color": "#ffd60a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
