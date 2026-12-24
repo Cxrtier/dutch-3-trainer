@@ -1,7 +1,7 @@
 // Offline cache. Raise N and the ?v= numbers in index.html when you upload new app files.
-const N = "4", PREFIX = "dutch-3-", VERSION = PREFIX + "v" + N;
+const N = "5", PREFIX = "dutch-3-", VERSION = PREFIX + "v" + N;
 // Scripts carry the version in their address, so a new page can never run with an old script.
-const JS = ["words", "sets", "theory", "workbook", "game", "app"].map(f => f + ".js?v=" + N);
+const JS = ["words", "sets", "own", "theory", "workbook", "game", "app"].map(f => f + ".js?v=" + N);
 const SHELL = ["./", "index.html", "manifest.webmanifest", "frog-192.png", "frog-512.png", "frog-touch.png", ...JS];
 const fill = () => caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"}))));
 self.addEventListener("install", e => e.waitUntil(fill().then(() => self.skipWaiting())));

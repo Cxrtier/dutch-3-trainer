@@ -35,7 +35,7 @@ const setOf={};SETS.forEach(s=>{setOf[s.id]=s;s.items=s.i.trim().split('\n').map
   if(s.k==='ch'){o.o=a.split(' ; ').map(t=>t.trim());o.a=[o.o.find(t=>t[0]==='*').slice(1)];o.o=o.o.map(t=>t.replace(/^\*/,''))}
   if(s.k==='or'){o.o=a.split(' + ');o.a=[o.o.join(' '),...x.split(' / ').filter(Boolean)];o.x=''}
   return o})});
-const wb={};D.forEach(d=>wb[d]=WB[d].split('\n').map(r=>{const [u,n,p,opt,t,s]=r.split(';');return{d,u,n,p,opt,t,s:s.split(','),k:'b:'+d+':'+u+':'+n,les:/^\d/.test(u)?+u[0]:0}}));
+const wb={};D.forEach(d=>wb[d]=WB[d].split('\n').map(r=>{const [u,n,p,opt,t,s]=r.split(';'),own=['w',d,u,n].join('-');return{d,u,n,p,opt,t,s:[setOf[own]?own:s.split(',')[0]],k:'b:'+d+':'+u+':'+n,les:/^\d/.test(u)?+u[0]:0}}));
 const BOTH=['vergeten','genezen','lopen','rijden','vliegen','springen'];
 const verbItems=ds=>VERBS.filter(v=>ds.includes(v.d)).flatMap(v=>{const alt=v.v.replace(/^heeft|^is/,m=>m==='is'?'heeft':'is'),b={k:'in',n:'Geef de juiste vorm.',d:v.d,t:'Irregular verbs',x:[v.i,v.s,v.p,v.v].join(', ')};
   return[{...b,q:`${v.i} (${v.e}): hij … in het imperfectum`,a:[v.s,'hij '+v.s],key:'m:v:'+v.i+':1'},{...b,q:`${v.i} (${v.e}): hij … in het perfectum, met heeft of is`,a:BOTH.includes(v.i)?[v.v,alt]:[v.v],key:'m:v:'+v.i+':2'}]});
@@ -52,7 +52,7 @@ let voice=null;const ss=window.speechSynthesis,pick=()=>{const v=ss?.getVoices()
 pick();ss?.addEventListener?.('voiceschanged',pick);
 const say=t=>{if(!voice)return;const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,''));u.voice=voice;u.lang=voice.lang;u.rate=.9;ss.cancel();ss.speak(u)};
 
-const game=makeGame({cards,sets:SETS,verbs:VERBS,arts:artItems(D),get,put,today,esc,shuffle,app,redraw:()=>{render();scrollTo(0,0)}});
+const game=makeGame({cards,sets:SETS.filter(s=>!s.own),verbs:VERBS,arts:artItems(D),get,put,today,esc,shuffle,app,redraw:()=>{render();scrollTo(0,0)}});
 
 // ---- view state
 let ui={deck:'words',ds:[...D],les:'',dir:'nl',ex:'book',exd:7,th:7,exn:20,exds:[...D],find:''},S=null;
@@ -103,8 +103,8 @@ cards(){
 exercises(){const d=ui.exd,all=wb[d],done=all.filter(w=>get(w.k)).length;
   const groups=[['Start',all.filter(w=>w.u==='Start')],...THEORY[d].les.map((x,i)=>[`Les ${i+1}: ${esc(x.t)}`,all.filter(w=>w.les===i+1)]),['Herhaling (revision)',all.filter(w=>w.u==='Herhaling')]];
   return `<div class="wrap"><h1>Exercises</h1>${seg('exd',deels,v=>v==d)}${seg('ex',[['book','By workbook exercise'],['sets','By topic']],v=>v===ui.ex)}
-  ${ui.ex==='book'?`<p>${done} of ${all.length} done. Do the exercise in your workbook and tick it off, or press Practise for new questions on the same skill.</p>${groups.map(g=>`<h2>${g[0]}</h2>${bookList(g[1])}`).join('')}`
-  :`<ul class="list">${SETS.filter(s=>s.d===d).map(s=>{const b=get('s:'+s.id);return `<li><div class="grow"><b>${esc(s.t)}</b><div class="mute small">Les ${s.u==='H'?'herhaling':s.u}, ${s.items.length} questions</div></div>${b!=null?`<span class="pg">${b}%</span>`:''}<button class="btn" data-set="${s.id}">Practise</button></li>`}).join('')}</ul>`}</div>`},
+  ${ui.ex==='book'?`<p>${done} of ${all.length} done. Do the exercise in your workbook and tick it off, or press Practise for new questions on the same skill. Every exercise has its own set.</p>${groups.map(g=>`<h2>${g[0]}</h2>${bookList(g[1])}`).join('')}`
+  :`<ul class="list">${SETS.filter(s=>s.d===d&&!s.own).map(s=>{const b=get('s:'+s.id);return `<li><div class="grow"><b>${esc(s.t)}</b><div class="mute small">Les ${s.u==='H'?'herhaling':s.u}, ${s.items.length} questions</div></div>${b!=null?`<span class="pg">${b}%</span>`:''}<button class="btn" data-set="${s.id}">Practise</button></li>`}).join('')}</ul>`}</div>`},
 exam(){const h=get('exams')||[];
   return `<div class="wrap"><h1>Mock exam</h1><p>Mixed questions without help. You see your score out of 20 and every correction at the end.</p>
   <h3>Which parts?</h3>${seg('exds',deels,v=>ui.exds.includes(+v))}<h3>How long?</h3>${seg('exn',[[20,'20 questions'],[40,'40 questions'],[60,'60 questions']],v=>v==ui.exn)}
@@ -112,7 +112,7 @@ exam(){const h=get('exams')||[];
   ${h.length?`<h2>Your scores</h2><ul class="list">${[...h].reverse().map(e=>`<li><span class="grow">${esc(e[1])}, ${e[2]} questions, deel ${esc(e[3])}</span><b>${e[0]}/20</b></li>`).join('')}</ul>`:''}
   <h2>What to expect</h2><p>The question types follow your June 2026 Dutch 2 exam outline: put verbs in the right tense, put words in order, choose between similar words, fill in a word from its first letter, rewrite a sentence. The Dutch 3 outline may differ, so check it when your teacher shares one.</p></div>`}
 };
-const bookList=b=>`<ul class="list">${b.map(w=>`<li><label class="hit"><input class="check" type="checkbox" data-tick="${esc(w.k)}" aria-label="Done: ${w.u} exercise ${w.n}" ${get(w.k)?'checked':''}></label><div class="grow"><b>${w.u==='Start'?'Video':w.u==='Herhaling'?'Oef. '+w.n:w.u+(w.n==='-'?'':', oef. '+w.n)}</b> <span class="pg">p. ${w.p}${w.opt?', optional':''}</span><div class="small">${w.t}</div></div>${w.s[0]==='b'?'<span class="pg">In the book</span>':w.s[0]==='c'?(w.les?`<button class="btn" data-les="${w.d}.${w.les}">Words</button>`:`<button class="btn" data-deel="${w.d}">Words</button>`):`<button class="btn" data-set="${w.s[0]}" data-more="${w.s.slice(1).join(',')}">Practise</button>`}</li>`).join('')}</ul>`;
+const bookList=b=>`<ul class="list">${b.map(w=>`<li><label class="hit"><input class="check" type="checkbox" data-tick="${esc(w.k)}" aria-label="Done: ${w.u} exercise ${w.n}" ${get(w.k)?'checked':''}></label><div class="grow"><b>${w.u==='Start'?'Video':w.u==='Herhaling'?'Oef. '+w.n:w.u+(w.n==='-'?'':', oef. '+w.n)}</b> <span class="pg">p. ${w.p}${w.opt?', optional':''}</span><div class="small">${w.t}</div></div>${w.s[0]==='b'?'<span class="pg">In the book</span>':(get('s:'+w.s[0])!=null?`<span class="pg">${get('s:'+w.s[0])}%</span>`:'')+`<button class="btn" data-set="${w.s[0]}">Practise</button>`}</li>`).join('')}</ul>`;
 
 // ---- sessions
 const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/…|\.\.\./g,' ').replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim();
